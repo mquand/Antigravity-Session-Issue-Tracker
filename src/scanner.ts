@@ -171,8 +171,8 @@ export class SessionScanner {
             if (!activeMap.has(sid)) {
               try {
                 const stat = fs.statSync(path.join(presenceDir, f));
-                // Nếu file lock vừa được touch trong 30s thì mới là session đang chạy
-                if (now - stat.mtimeMs < 30_000) {
+                // Nếu file lock vừa được touch trong 120s thì mới là session đang chạy
+                if (now - stat.mtimeMs < 120_000) {
                   activeMap.set(sid, { status: 'running', pid: 0 });
                 }
               } catch {}
@@ -369,16 +369,14 @@ export class SessionScanner {
 
       // Xác định trạng thái cuối
       let status: SessionStatus = 'done';
-      if (isActive) {
-        if (isQuestion) {
-          status = 'question';
-        } else if (isNeedAccept) {
-          status = 'need_accept';
-        } else {
-          status = 'running';
-        }
-      } else if (row.killed === 1) {
+      if (row.killed === 1) {
         status = 'failed';
+      } else if (isQuestion) {
+        status = 'question';
+      } else if (isNeedAccept) {
+        status = 'need_accept';
+      } else if (isActive) {
+        status = 'running';
       } else {
         status = 'done';
       }
@@ -542,6 +540,9 @@ export class SessionScanner {
         if (tc.name === 'ask_question') {
           isWaitingQuestion = true;
           break;
+        }
+        if (tc.requires_approval === true || tc.args?.SafeToAutoRun === false) {
+          isWaitingApproval = true;
         }
       }
     }
