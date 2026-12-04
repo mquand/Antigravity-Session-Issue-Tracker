@@ -59,7 +59,10 @@ export class ExtensionUpdater {
       }
     } catch (err: any) {
       if (manual) {
-        vscode.window.showErrorMessage(`Kiểm tra cập nhật thất bại: ${err?.message || err}`);
+        const msg = err?.code === 'ENOTFOUND' || String(err?.message || '').includes('ENOTFOUND')
+          ? 'Không kết nối được tới GitHub (lỗi DNS/mạng). Vui lòng kiểm tra kết nối mạng hoặc thử lại sau.'
+          : (err?.message || err);
+        vscode.window.showErrorMessage(`Kiểm tra cập nhật thất bại: ${msg}`);
       }
     }
   }
@@ -103,12 +106,31 @@ export class ExtensionUpdater {
     );
   }
 
-  private static getLatestRelease(): Promise<any> {
+  private static async getLatestRelease(): Promise<any> {
+    const url = `https://api.github.com/repos/${this.GITHUB_REPO}/releases/latest`;
+    const headers = {
+      'User-Agent': 'Antigravity-Session-Manager-VSCode-Extension',
+      'Accept': 'application/vnd.github.v3+json'
+    };
+
+    if (typeof (globalThis as any).fetch === 'function') {
+      try {
+        const res = await (globalThis as any).fetch(url, { headers });
+        if (res.status === 404) return null;
+        if (!res.ok) throw new Error(`GitHub API returned status ${res.status}`);
+        return await res.json();
+      } catch {
+        // Fallback to Node https with IPv4
+      }
+    }
+
     return new Promise((resolve, reject) => {
       const options: https.RequestOptions = {
         hostname: 'api.github.com',
         path: `/repos/${this.GITHUB_REPO}/releases/latest`,
         method: 'GET',
+        family: 4,
+        timeout: 10000,
         headers: {
           'User-Agent': 'Antigravity-Session-Manager-VSCode-Extension'
         }
@@ -132,19 +154,35 @@ export class ExtensionUpdater {
         });
       });
 
+      req.on('timeout', () => req.destroy(new Error('Request timeout')));
       req.on('error', (e) => reject(e));
       req.end();
     });
   }
 
-  private static downloadWithRedirects(url: string, dest: string, maxRedirects: number = 5): Promise<void> {
+  private static async downloadWithRedirects(url: string, dest: string, maxRedirects: number = 5): Promise<void> {
+    if (typeof (globalThis as any).fetch === 'function') {
+      try {
+        const res = await (globalThis as any).fetch(url, {
+          headers: { 'User-Agent': 'Antigravity-Session-Manager-VSCode-Extension' },
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error(`Server trả về mã lỗi HTTP ${res.status}`);
+        const buf = Buffer.from(await res.arrayBuffer());
+        await fs.promises.writeFile(dest, buf);
+        return;
+      } catch {
+        // Fallback to Node https with IPv4
+      }
+    }
+
     return new Promise((resolve, reject) => {
       if (maxRedirects <= 0) {
         return reject(new Error('Quá nhiều chuyển hướng (redirect) khi tải file.'));
       }
 
       const client = url.startsWith('https') ? https : http;
-      client.get(url, { headers: { 'User-Agent': 'Antigravity-Session-Manager-VSCode-Extension' } }, (res) => {
+      const req = client.get(url, { family: 4, timeout: 15000, headers: { 'User-Agent': 'Antigravity-Session-Manager-VSCode-Extension' } } as any, (res) => {
         if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
           return this.downloadWithRedirects(res.headers.location, dest, maxRedirects - 1)
             .then(resolve)
@@ -167,7 +205,9 @@ export class ExtensionUpdater {
           fs.unlink(dest, () => {});
           reject(err);
         });
-      }).on('error', (err) => {
+      });
+      req.on('timeout', () => req.destroy(new Error('Download timeout')));
+      req.on('error', (err) => {
         reject(err);
       });
     });
