@@ -39,3 +39,27 @@ export interface ScanOptions {
   hiddenSessionIds?: Set<string>;
   dbPathHint?: string;
 }
+
+export interface TokenStatsBucket {
+  period: string;
+  requests: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  totalTokens: number;
+  costUSD: number;
+}
+
+export interface TokenBreakdownItem {
+  name: string;
+  requests: number;
+  totalTokens: number;
+  costUSD: number;
+}
+
+export interface TokenStatsSummary {
+  day: TokenStatsBucket[];
+  week: TokenStatsBucket[];
+  month: TokenStatsBucket[];
+  models: TokenBreakdownItem[];
+}

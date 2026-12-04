@@ -2,7 +2,7 @@
   "name": "antigravity-session-tracker",
   "displayName": "Antigravity Session & Issue Tracker",
   "description": "Track and manage Antigravity sessions, issues, token metrics, and git worktrees directly in VS Code / Theo dõi và quản lý phiên làm việc Antigravity trực tiếp trên VS Code",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "publisher": "mhquan",
   "author": "mhquan",
   "license": "MIT",
@@ -175,6 +175,16 @@
           "type": "string",
           "default": "",
           "description": "Default repository name when a session cannot determine its project / Tên repository mặc định khi không xác định được dự án cụ thể."
+        },
+        "antigravitySessionManager.dailyBudgetUSD": {
+          "type": "number",
+          "default": 0,
+          "description": "Daily token cost budget in USD (0 = disabled) / Ngưỡng cảnh báo chi phí token theo ngày (USD, 0 = tắt)."
+        },
+        "antigravitySessionManager.monthlyBudgetUSD": {
+          "type": "number",
+          "default": 0,
+          "description": "Monthly token cost budget in USD (0 = disabled) / Ngưỡng cảnh báo chi phí token theo tháng (USD, 0 = tắt)."
         }
       }
     }

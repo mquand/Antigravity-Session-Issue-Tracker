@@ -896,4 +896,200 @@ export class SessionScanner {
     if (days < 30) return `${days} ngày trước`;
     return `${Math.floor(days / 30)} tháng trước`;
   }
+
+  private static tokenStatsFileCache = new Map<string, {
+    mtimeMs: number;
+    size: number;
+    day: Map<string, import('./types').TokenStatsBucket>;
+    week: Map<string, import('./types').TokenStatsBucket>;
+    month: Map<string, import('./types').TokenStatsBucket>;
+    models: Map<string, import('./types').TokenBreakdownItem>;
+  }>();
+
+  private static getModelPricing(model: string): [number, number, number] {
+    const m = (model || '').toLowerCase();
+    // [inputPer1M, outputPer1M, cacheReadPer1M]
+    if (m.includes('hydrogen-low') || m.includes('flash')) return [0.15, 0.60, 0.0375];
+    if (m.includes('hydrogen-medium')) return [1.25, 5.00, 0.3125];
+    if (m.includes('hydrogen-high') || m.includes('hydrogen-xhigh') || m.includes('pro')) return [2.50, 15.00, 0.625];
+    if (m.includes('opus-5-5') || m.includes('opus')) return [4.00, 20.00, 0.20];
+    if (m.includes('sonnet-5-5') || m.includes('sonnet')) return [2.00, 10.00, 0.10];
+    if (m.includes('haiku')) return [0.10, 0.50, 0.01];
+    return [1.25, 5.00, 0.3125];
+  }
+
+  private static getIsoWeekKey(date: Date): string {
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+    return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+  }
+
+  private static resolveBrainDir(customStoragePath?: string): string {
+    const raw = (customStoragePath || '').trim();
+    if (!raw) return path.join(os.homedir(), '.gemini', 'antigravity', 'brain');
+    const expanded = raw.startsWith('~') ? path.join(os.homedir(), raw.slice(1)) : raw;
+    const normalized = path.resolve(expanded);
+    return path.basename(normalized) === 'brain' ? normalized : path.join(normalized, 'brain');
+  }
+
+  public static async scanTokenStats(customStoragePath?: string): Promise<import('./types').TokenStatsSummary> {
+    const brainDir = this.resolveBrainDir(customStoragePath);
+    const byDay = new Map<string, import('./types').TokenStatsBucket>();
+    const byWeek = new Map<string, import('./types').TokenStatsBucket>();
+    const byMonth = new Map<string, import('./types').TokenStatsBucket>();
+    const byModel = new Map<string, import('./types').TokenBreakdownItem>();
+
+    const mergeBucket = (target: Map<string, import('./types').TokenStatsBucket>, src: import('./types').TokenStatsBucket) => {
+      let b = target.get(src.period);
+      if (!b) {
+        target.set(src.period, { ...src });
+      } else {
+        b.requests += src.requests;
+        b.inputTokens += src.inputTokens;
+        b.outputTokens += src.outputTokens;
+        b.cacheReadTokens += src.cacheReadTokens;
+        b.totalTokens += src.totalTokens;
+        b.costUSD += src.costUSD;
+      }
+    };
+
+    const mergeBreakdown = (target: Map<string, import('./types').TokenBreakdownItem>, src: import('./types').TokenBreakdownItem) => {
+      let item = target.get(src.name);
+      if (!item) {
+        target.set(src.name, { ...src });
+      } else {
+        item.requests += src.requests;
+        item.totalTokens += src.totalTokens;
+        item.costUSD += src.costUSD;
+      }
+    };
+
+    const addBucket = (map: Map<string, import('./types').TokenStatsBucket>, period: string, inp: number, out: number, cr: number, cost: number) => {
+      let b = map.get(period);
+      if (!b) {
+        b = { period, requests: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, totalTokens: 0, costUSD: 0 };
+        map.set(period, b);
+      }
+      b.requests += 1;
+      b.inputTokens += inp;
+      b.outputTokens += out;
+      b.cacheReadTokens += cr;
+      b.totalTokens += inp + out + cr;
+      b.costUSD += cost;
+    };
+
+    const addModel = (map: Map<string, import('./types').TokenBreakdownItem>, name: string, totalTokens: number, cost: number) => {
+      let item = map.get(name);
+      if (!item) {
+        item = { name, requests: 0, totalTokens: 0, costUSD: 0 };
+        map.set(name, item);
+      }
+      item.requests += 1;
+      item.totalTokens += totalTokens;
+      item.costUSD += cost;
+    };
+
+    try {
+      const entries = await fs.promises.readdir(brainDir, { withFileTypes: true });
+      const filePaths = entries
+        .filter(e => e.isDirectory())
+        .map(e => path.join(brainDir, e.name, '.system_generated', 'logs', 'transcript.jsonl'));
+
+      const activePaths = new Set(filePaths);
+      for (const cachedPath of this.tokenStatsFileCache.keys()) {
+        if (!activePaths.has(cachedPath)) this.tokenStatsFileCache.delete(cachedPath);
+      }
+
+      const BATCH_SIZE = 20;
+      for (let i = 0; i < filePaths.length; i += BATCH_SIZE) {
+        const batch = filePaths.slice(i, i + BATCH_SIZE);
+        const results = await Promise.all(
+          batch.map(async filePath => {
+            try {
+              const stat = await fs.promises.stat(filePath);
+              const cached = this.tokenStatsFileCache.get(filePath);
+              if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) {
+                return cached;
+              }
+
+              const content = await fs.promises.readFile(filePath, 'utf-8');
+              const fDay = new Map<string, import('./types').TokenStatsBucket>();
+              const fWeek = new Map<string, import('./types').TokenStatsBucket>();
+              const fMonth = new Map<string, import('./types').TokenStatsBucket>();
+              const fModels = new Map<string, import('./types').TokenBreakdownItem>();
+
+              for (const rawLine of content.split('\n')) {
+                if (!rawLine.includes('"PLANNER_RESPONSE"')) continue;
+                const line = rawLine.trim();
+                if (!line) continue;
+                let step: any;
+                try {
+                  step = JSON.parse(line);
+                } catch {
+                  continue;
+                }
+                if (step.type !== 'PLANNER_RESPONSE') continue;
+                const inp = Number(step.input_tokens) || 0;
+                const out = Number(step.output_tokens) || 0;
+                const cr = Number(step.cache_read_tokens) || 0;
+                if (inp === 0 && out === 0 && cr === 0) continue;
+
+                const ts = step.created_at || step.timestamp;
+                const dt = ts ? new Date(ts) : new Date(stat.mtimeMs);
+                if (isNaN(dt.getTime())) continue;
+
+                const model = String(step.model || 'unknown');
+                const [pIn, pOut, pCr] = this.getModelPricing(model);
+                const cost = (inp * pIn + out * pOut + cr * pCr) / 1_000_000;
+                const total = inp + out + cr;
+
+                const y = dt.getFullYear();
+                const m = String(dt.getMonth() + 1).padStart(2, '0');
+                const day = String(dt.getDate()).padStart(2, '0');
+                const dayKey = `${y}-${m}-${day}`;
+                const weekKey = this.getIsoWeekKey(dt);
+                const monthKey = `${y}-${m}`;
+
+                addBucket(fDay, dayKey, inp, out, cr, cost);
+                addBucket(fWeek, weekKey, inp, out, cr, cost);
+                addBucket(fMonth, monthKey, inp, out, cr, cost);
+                addModel(fModels, model, total, cost);
+              }
+
+              const entry = { mtimeMs: stat.mtimeMs, size: stat.size, day: fDay, week: fWeek, month: fMonth, models: fModels };
+              this.tokenStatsFileCache.set(filePath, entry);
+              return entry;
+            } catch {
+              return null;
+            }
+          })
+        );
+
+        for (const res of results) {
+          if (!res) continue;
+          for (const b of res.day.values()) mergeBucket(byDay, b);
+          for (const b of res.week.values()) mergeBucket(byWeek, b);
+          for (const b of res.month.values()) mergeBucket(byMonth, b);
+          for (const item of res.models.values()) mergeBreakdown(byModel, item);
+        }
+      }
+    } catch {
+      // Ignore if brain directory does not exist
+    }
+
+    const sortDesc = (map: Map<string, import('./types').TokenStatsBucket>) =>
+      Array.from(map.values()).sort((a, b) => b.period.localeCompare(a.period));
+    const sortByCost = (map: Map<string, import('./types').TokenBreakdownItem>) =>
+      Array.from(map.values()).sort((a, b) => b.costUSD - a.costUSD);
+
+    return {
+      day: sortDesc(byDay),
+      week: sortDesc(byWeek),
+      month: sortDesc(byMonth),
+      models: sortByCost(byModel)
+    };
+  }
 }
