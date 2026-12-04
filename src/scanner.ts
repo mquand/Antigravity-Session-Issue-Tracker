@@ -903,7 +903,7 @@ export class SessionScanner {
     day: Map<string, import('./types').TokenStatsBucket>;
     week: Map<string, import('./types').TokenStatsBucket>;
     month: Map<string, import('./types').TokenStatsBucket>;
-    models: Map<string, import('./types').TokenBreakdownItem>;
+    dayModels: Map<string, Map<string, import('./types').TokenBreakdownItem>>;
   }>();
 
   private static getModelPricing(model: string): [number, number, number] {
@@ -940,7 +940,17 @@ export class SessionScanner {
     const byDay = new Map<string, import('./types').TokenStatsBucket>();
     const byWeek = new Map<string, import('./types').TokenStatsBucket>();
     const byMonth = new Map<string, import('./types').TokenStatsBucket>();
-    const byModel = new Map<string, import('./types').TokenBreakdownItem>();
+    const now = new Date();
+    const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const curWeekKey = this.getIsoWeekKey(now);
+    const curMonthKey = todayKey.slice(0, 7);
+
+    const scopedModels = {
+      today: new Map<string, import('./types').TokenBreakdownItem>(),
+      week: new Map<string, import('./types').TokenBreakdownItem>(),
+      month: new Map<string, import('./types').TokenBreakdownItem>(),
+      all: new Map<string, import('./types').TokenBreakdownItem>()
+    };
 
     const mergeBucket = (target: Map<string, import('./types').TokenStatsBucket>, src: import('./types').TokenStatsBucket) => {
       let b = target.get(src.period);
@@ -981,11 +991,22 @@ export class SessionScanner {
       b.costUSD += cost;
     };
 
-    const addModel = (map: Map<string, import('./types').TokenBreakdownItem>, name: string, totalTokens: number, cost: number) => {
-      let item = map.get(name);
+    const addDayModel = (
+      dayMap: Map<string, Map<string, import('./types').TokenBreakdownItem>>,
+      dayKey: string,
+      name: string,
+      totalTokens: number,
+      cost: number
+    ) => {
+      let inner = dayMap.get(dayKey);
+      if (!inner) {
+        inner = new Map();
+        dayMap.set(dayKey, inner);
+      }
+      let item = inner.get(name);
       if (!item) {
         item = { name, requests: 0, totalTokens: 0, costUSD: 0 };
-        map.set(name, item);
+        inner.set(name, item);
       }
       item.requests += 1;
       item.totalTokens += totalTokens;
@@ -1019,7 +1040,7 @@ export class SessionScanner {
               const fDay = new Map<string, import('./types').TokenStatsBucket>();
               const fWeek = new Map<string, import('./types').TokenStatsBucket>();
               const fMonth = new Map<string, import('./types').TokenStatsBucket>();
-              const fModels = new Map<string, import('./types').TokenBreakdownItem>();
+              const fDayModels = new Map<string, Map<string, import('./types').TokenBreakdownItem>>();
 
               for (const rawLine of content.split('\n')) {
                 if (!rawLine.includes('"PLANNER_RESPONSE"')) continue;
@@ -1056,10 +1077,10 @@ export class SessionScanner {
                 addBucket(fDay, dayKey, inp, out, cr, cost);
                 addBucket(fWeek, weekKey, inp, out, cr, cost);
                 addBucket(fMonth, monthKey, inp, out, cr, cost);
-                addModel(fModels, model, total, cost);
+                addDayModel(fDayModels, dayKey, model, total, cost);
               }
 
-              const entry = { mtimeMs: stat.mtimeMs, size: stat.size, day: fDay, week: fWeek, month: fMonth, models: fModels };
+              const entry = { mtimeMs: stat.mtimeMs, size: stat.size, day: fDay, week: fWeek, month: fMonth, dayModels: fDayModels };
               this.tokenStatsFileCache.set(filePath, entry);
               return entry;
             } catch {
@@ -1073,7 +1094,17 @@ export class SessionScanner {
           for (const b of res.day.values()) mergeBucket(byDay, b);
           for (const b of res.week.values()) mergeBucket(byWeek, b);
           for (const b of res.month.values()) mergeBucket(byMonth, b);
-          for (const item of res.models.values()) mergeBreakdown(byModel, item);
+          for (const [dKey, inner] of res.dayModels.entries()) {
+            const dDate = new Date(dKey + 'T12:00:00');
+            const wKey = this.getIsoWeekKey(dDate);
+            const mKey = dKey.slice(0, 7);
+            for (const item of inner.values()) {
+              mergeBreakdown(scopedModels.all, item);
+              if (dKey === todayKey) mergeBreakdown(scopedModels.today, item);
+              if (wKey === curWeekKey) mergeBreakdown(scopedModels.week, item);
+              if (mKey === curMonthKey) mergeBreakdown(scopedModels.month, item);
+            }
+          }
         }
       }
     } catch {
@@ -1089,7 +1120,13 @@ export class SessionScanner {
       day: sortDesc(byDay),
       week: sortDesc(byWeek),
       month: sortDesc(byMonth),
-      models: sortByCost(byModel)
+      models: sortByCost(scopedModels.all),
+      scoped: {
+        today: { models: sortByCost(scopedModels.today) },
+        week: { models: sortByCost(scopedModels.week) },
+        month: { models: sortByCost(scopedModels.month) },
+        all: { models: sortByCost(scopedModels.all) }
+      }
     };
   }
 }
