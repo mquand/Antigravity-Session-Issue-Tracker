@@ -73,6 +73,17 @@ Click any session card to immediately trigger `antigravity.openConversation` and
 ### 10. Auto-Updater via GitHub Releases
 - Automatically notifies you when a new release is available on GitHub and allows 1-click update.
 
+### 11. Cost & Token Statistics Dashboard
+- Dedicated **Statistics (`Thống kê`)** tab alongside **Progress (`Tiến trình`)** with **Daily**, **Weekly**, and **Monthly** breakdowns.
+- **Daily Budget Tracker**: Visual progress bar tracking daily spend against your configured budget.
+- **Summary Cards**: Instant overview of cost and total tokens for Today, This Week, and This Month.
+- **Interactive Cost Chart**: Bar chart with selectable time ranges (`7`, `14`, `30`, `All`), **Expand** mode, and customizable color themes.
+- **Detailed Breakdown Table**: Per-period metrics including `Requests`, `In`, `Out`, `Cache`, `Total` tokens, and `Cost (USD)`.
+
+<p align="center">
+  <img src="resources/stats-preview.jpg" alt="Statistics Dashboard Preview" width="460" />
+</p>
+
 ---
 
 ## ⚙️ Configuration (Settings)
