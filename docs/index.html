@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Antigravity Session & Issue Tracker — VS Code Extension</title>
+<title>Antigravity Session &amp; Issue Tracker — VS Code Extension</title>
 <meta name="description" content="Theo dõi, quản lý và chuyển đổi session Google Antigravity ngay trong VS Code. Hỗ trợ Issue #xxxx và Daily Chat, real-time status, thống kê token & chi phí.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,15 +22,16 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:
 ::selection{background:rgba(110,231,183,.3)}
 a{color:var(--accent-2);text-decoration:none}
 a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.88em;color:var(--accent-2)}
 
 /* Nav */
 .nav{position:fixed;top:0;left:0;right:0;z-index:100;border-bottom:1px solid transparent;transition:.3s}
 .nav.scrolled{background:rgba(10,14,20,.8);backdrop-filter:blur(14px);border-bottom-color:var(--border)}
 .nav-inner{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
-.logo{font-family:var(--mono);font-weight:700;font-size:15px;color:var(--accent);display:flex;align-items:center;gap:8px}
-.logo svg{flex:none}
-.nav-links{display:flex;gap:26px;align-items:center}
-.nav-links a{color:var(--dim);font-size:14px;font-weight:500;transition:color .2s}
+.logo{font-family:var(--mono);font-weight:700;font-size:15px;color:var(--accent);display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo:hover{text-decoration:none}
+.nav-links{display:flex;gap:22px;align-items:center}
+.nav-links a{color:var(--dim);font-size:14px;font-weight:500;transition:color .2s;text-decoration:none}
 .nav-links a:hover{color:var(--accent);text-decoration:none}
 .btn{display:inline-block;padding:11px 26px;border-radius:10px;font-weight:600;font-size:14.5px;text-decoration:none;transition:.2s;border:none;cursor:pointer;font-family:inherit}
 .btn-primary{background:linear-gradient(135deg,var(--accent),#34d399);color:#052e1f}
@@ -38,6 +39,11 @@ a:hover{text-decoration:underline}
 .btn-ghost{border:1px solid var(--border);color:var(--text);background:rgba(255,255,255,.03)}
 .btn-ghost:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
 .btn-sm{padding:8px 18px;font-size:13.5px}
+
+/* Lang toggle */
+.lang-toggle{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;font-family:var(--mono);font-size:12px}
+.lang-toggle button{background:transparent;border:none;color:var(--dim);padding:6px 11px;cursor:pointer;font-family:inherit;font-size:12px;transition:.2s}
+.lang-toggle button.active{background:rgba(110,231,183,.15);color:var(--accent)}
 
 /* Hero */
 .hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding:120px 0 80px}
@@ -82,7 +88,8 @@ a:hover{text-decoration:underline}
 .features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .feature{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;transition:.25s}
 .feature:hover{transform:translateY(-4px);border-color:rgba(110,231,183,.3);box-shadow:0 14px 36px rgba(0,0,0,.35)}
-.feature .ico{font-size:26px;margin-bottom:14px}
+.feature .ico{width:44px;height:44px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:var(--accent)}
+.feature .ico svg{width:21px;height:21px}
 .feature h3{font-size:16.5px;margin-bottom:8px}
 .feature p{color:var(--dim);font-size:14px}
 .feature .badge-issue{display:inline-block;margin-top:12px;font-family:var(--mono);font-size:11px;font-weight:600;color:#93c5fd;background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.3);padding:3px 9px;border-radius:6px}
@@ -102,9 +109,9 @@ a:hover{text-decoration:underline}
 .mock-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;font-family:var(--mono);font-size:13px}
 .mock-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
 .mock-row:last-child{border:none}
-.mock-id{color:var(--accent-2)}
+.mock-id{color:var(--accent-2);flex:none}
 .mock-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mock-tag{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--surface-2);color:var(--dim)}
+.mock-tag{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--surface-2);color:var(--dim);flex:none}
 .mock-tag.run{color:#93c5fd;background:rgba(96,165,250,.12)}
 .mock-tag.need{color:#fcd34d;background:rgba(251,191,36,.12)}
 .mock-tag.done{color:#6ee7b7;background:rgba(110,231,183,.12)}
@@ -136,7 +143,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
 /* Footer */
 .footer{padding:44px 0;text-align:center;color:var(--dim);font-size:14px}
 .footer .links{display:flex;gap:22px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
-.footer .links a{color:var(--dim);font-size:14px}
+.footer .links a{color:var(--dim);font-size:14px;text-decoration:none}
 .footer .links a:hover{color:var(--accent);text-decoration:none}
 
 /* Reveal */
@@ -152,6 +159,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
   .features-grid,.install-steps,.status-row{grid-template-columns:1fr}
   .nav-links .btn{display:none}
   .hero{padding-top:100px}
+  .nav-links{gap:14px}
 }
 </style>
 </head>
@@ -161,14 +169,18 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <div class="nav-inner">
     <a class="logo" href="#top">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-      Antigravity Session Tracker
+      <span data-vi="Antigravity Session Tracker" data-en="Antigravity Session Tracker">Antigravity Session Tracker</span>
     </a>
     <nav class="nav-links">
-      <a href="#features">Tính năng</a>
-      <a href="#dashboard">Dashboard</a>
-      <a href="#install">Cài đặt</a>
-      <a href="#settings">Cấu hình</a>
-      <a class="btn btn-primary btn-sm" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/releases">Tải VSIX</a>
+      <a href="#features" data-vi="Tính năng" data-en="Features">Tính năng</a>
+      <a href="#dashboard" data-vi="Dashboard" data-en="Dashboard">Dashboard</a>
+      <a href="#install" data-vi="Cài đặt" data-en="Install">Cài đặt</a>
+      <a href="#settings" data-vi="Cấu hình" data-en="Settings">Cấu hình</a>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button data-lang="vi" class="active">VI</button>
+        <button data-lang="en">EN</button>
+      </div>
+      <a class="btn btn-primary btn-sm" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/releases">VSIX</a>
     </nav>
   </div>
 </header>
@@ -178,18 +190,15 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div>
   <div class="grid-overlay"></div>
   <div class="container hero-inner">
-    <div class="hero-badge reveal"><span class="dot"></span>VS Code Extension · v0.3.0 · MIT License</div>
-    <h1 class="reveal">Quản lý <span class="grad">Antigravity Sessions</span><br>ngay trong VS Code</h1>
-    <p class="sub reveal">
-      Theo dõi, phân loại và chuyển đổi giữa các session Google Antigravity theo thời gian thực —
-      hỗ trợ cả quy trình <strong>Issue/Ticket (#xxxx)</strong> lẫn <strong>Daily Free-form Chat</strong>,
-      với dashboard thống kê token &amp; chi phí tích hợp sẵn.
-    </p>
+    <div class="hero-badge reveal"><span class="dot"></span><span data-vi="VS Code Extension · v0.3.0 · MIT License" data-en="VS Code Extension · v0.3.0 · MIT License">VS Code Extension · v0.3.0 · MIT License</span></div>
+    <h1 class="reveal" data-vi="Quản lý <span class=&quot;grad&quot;>Antigravity Sessions</span><br>ngay trong VS Code" data-en="Manage <span class=&quot;grad&quot;>Antigravity Sessions</span><br>right inside VS Code">Quản lý <span class="grad">Antigravity Sessions</span><br>ngay trong VS Code</h1>
+    <p class="sub reveal" data-vi="Theo dõi, phân loại và chuyển đổi giữa các session Google Antigravity theo thời gian thực — hỗ trợ cả quy trình <strong>Issue/Ticket (#xxxx)</strong> lẫn <strong>Daily Free-form Chat</strong>, với dashboard thống kê token &amp; chi phí tích hợp sẵn."
+       data-en="Track, organize and switch between Google Antigravity sessions in real time — supporting both <strong>Issue/Ticket (#xxxx)</strong> and <strong>Daily Free-form Chat</strong> workflows, with a built-in token &amp; cost statistics dashboard.">Theo dõi, phân loại và chuyển đổi giữa các session Google Antigravity theo thời gian thực — hỗ trợ cả quy trình <strong>Issue/Ticket (#xxxx)</strong> lẫn <strong>Daily Free-form Chat</strong>, với dashboard thống kê token &amp; chi phí tích hợp sẵn.</p>
     <div class="hero-actions reveal">
-      <a class="btn btn-primary" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/releases/latest">⬇ Tải bản mới nhất</a>
-      <a class="btn btn-ghost" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker">Xem trên GitHub</a>
+      <a class="btn btn-primary" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/releases/latest" data-vi="⬇ Tải bản mới nhất" data-en="⬇ Download latest">⬇ Tải bản mới nhất</a>
+      <a class="btn btn-ghost" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker" data-vi="Xem trên GitHub" data-en="View on GitHub">Xem trên GitHub</a>
     </div>
-    <p class="hero-meta reveal">macOS · Linux · Windows <span>•</span> VS Code &amp; Antigravity IDE <span>•</span> VSIX</p>
+    <p class="hero-meta reveal" data-vi="macOS · Linux · Windows <span>•</span> VS Code &amp; Antigravity IDE <span>•</span> VSIX" data-en="macOS · Linux · Windows <span>•</span> VS Code &amp; Antigravity IDE <span>•</span> VSIX">macOS · Linux · Windows <span>•</span> VS Code &amp; Antigravity IDE <span>•</span> VSIX</p>
     <div class="hero-shot reveal">
       <img src="resources/preview.png" alt="Antigravity Session Deck Preview" onerror="this.parentElement.style.display='none'">
     </div>
@@ -199,14 +208,15 @@ tr:hover td{background:rgba(255,255,255,.02)}
 <!-- STATUS LEGEND -->
 <section class="section">
   <div class="container">
-    <p class="section-label reveal">Real-time Monitoring</p>
-    <h2 class="section-title reveal">Biết ngay session nào cần bạn</h2>
-    <p class="section-desc reveal">Extension đọc trực tiếp runtime database của Antigravity (<code>conversation_summaries.db</code>) và transcript logs trong <code>~/.gemini/antigravity/</code> để hiển thị trạng thái chính xác.</p>
+    <p class="section-label reveal" data-vi="Real-time Monitoring" data-en="Real-time Monitoring">Real-time Monitoring</p>
+    <h2 class="section-title reveal" data-vi="Biết ngay session nào cần bạn" data-en="Know which session needs you">Biết ngay session nào cần bạn</h2>
+    <p class="section-desc reveal" data-vi="Extension đọc trực tiếp runtime database của Antigravity (<code>conversation_summaries.db</code>) và transcript logs trong <code>~/.gemini/antigravity/</code> để hiển thị trạng thái chính xác."
+       data-en="The extension reads Antigravity's runtime database (<code>conversation_summaries.db</code>) and transcript logs in <code>~/.gemini/antigravity/</code> to show accurate status.">Extension đọc trực tiếp runtime database của Antigravity (<code>conversation_summaries.db</code>) và transcript logs trong <code>~/.gemini/antigravity/</code> để hiển thị trạng thái chính xác.</p>
     <div class="status-row">
-      <div class="status-card reveal"><span class="status-dot dot-running"></span><div><b>RUNNING</b><small>Đang chạy — thinking, gen code, gọi tool</small></div></div>
-      <div class="status-card reveal"><span class="status-dot dot-need"></span><div><b>NEED ACCEPT</b><small>Chờ duyệt edit / trả lời câu hỏi</small></div></div>
-      <div class="status-card reveal"><span class="status-dot dot-done"></span><div><b>DONE</b><small>Hoàn thành — kèm thời gian tương đối</small></div></div>
-      <div class="status-card reveal"><span class="status-dot dot-failed"></span><div><b>FAILED</b><small>Session bị abort hoặc lỗi</small></div></div>
+      <div class="status-card reveal"><span class="status-dot dot-running"></span><div><b>RUNNING</b><small data-vi="Đang chạy — thinking, gen code, gọi tool" data-en="Actively running — thinking, generating code, calling tools">Đang chạy — thinking, gen code, gọi tool</small></div></div>
+      <div class="status-card reveal"><span class="status-dot dot-need"></span><div><b>NEED ACCEPT</b><small data-vi="Chờ duyệt edit / trả lời câu hỏi" data-en="Waiting for edit approval / answers">Chờ duyệt edit / trả lời câu hỏi</small></div></div>
+      <div class="status-card reveal"><span class="status-dot dot-done"></span><div><b>DONE</b><small data-vi="Hoàn thành — kèm thời gian tương đối" data-en="Finished — with relative timestamps">Hoàn thành — kèm thời gian tương đối</small></div></div>
+      <div class="status-card reveal"><span class="status-dot dot-failed"></span><div><b>FAILED</b><small data-vi="Session bị abort hoặc lỗi" data-en="Session aborted or errored">Session bị abort hoặc lỗi</small></div></div>
     </div>
   </div>
 </section>
@@ -214,21 +224,81 @@ tr:hover td{background:rgba(255,255,255,.02)}
 <!-- FEATURES -->
 <section class="section alt" id="features">
   <div class="container">
-    <p class="section-label reveal">Tính năng</p>
-    <h2 class="section-title reveal">Mọi thứ bạn cần để điều khiển Antigravity</h2>
+    <p class="section-label reveal" data-vi="Tính năng" data-en="Features">Tính năng</p>
+    <h2 class="section-title reveal" data-vi="Mọi thứ bạn cần để điều khiển Antigravity" data-en="Everything you need to command Antigravity">Mọi thứ bạn cần để điều khiển Antigravity</h2>
     <div class="features-grid">
-      <div class="feature reveal"><div class="ico">⚡</div><h3>Real-time Runtime Monitoring</h3><p>Phân biệt chính xác RUNNING / NEED ACCEPT / DONE / FAILED qua CASCADE_RUN_STATUS, presence lock và transcript logs.</p></div>
-      <div class="feature reveal"><div class="ico">🎫</div><h3>Issue &amp; Ticket Tracking</h3><p>Tự động nhận diện <code>#100</code>, <code>#7152</code>... và gắn badge xanh ngay trên session card.<span class="badge-issue">#xxxx badge</span></p></div>
-      <div class="feature reveal"><div class="ico">💬</div><h3>Dual Workflow</h3><p>Free-form chat tự lấy câu hỏi đầu làm tiêu đề; issue workflow giữ nguyên context ticket. Không còn title rác.</p></div>
-      <div class="feature reveal"><div class="ico">📊</div><h3>Cost &amp; Token Statistics</h3><p>Tab Thống kê riêng: breakdown Daily / Weekly / Monthly, budget tracker, biểu đồ chi phí tương tác và bảng chi tiết token In/Out/Cache.</p></div>
-      <div class="feature reveal"><div class="ico">🌿</div><h3>Git Worktrees &amp; Branch Filter</h3><p>Tự phát hiện worktrees trong workspace, lọc session theo branch chỉ với 1 click từ dropdown.</p></div>
-      <div class="feature reveal"><div class="ico">🧭</div><h3>1-Click Session Jump</h3><p>Click card là nhảy thẳng tới đúng conversation trong Antigravity IDE / VS Code qua <code>antigravity.openConversation</code>.</p></div>
-      <div class="feature reveal"><div class="ico">🔍</div><h3>Rich Technical Metrics</h3><p>Relative timestamps, git branch &amp; repo detection, AI model tag (Gemini 3.8 Flash/Pro), token in/out, số lượt hội thoại, short session ID.</p></div>
-      <div class="feature reveal"><div class="ico">🗑️</div><h3>Safe Session Deletion</h3><p>Xóa sạch record khỏi database, brain logs và lock files sau khi xác nhận — không để lại rác.</p></div>
-      <div class="feature reveal"><div class="ico">🔔</div><h3>Dual-Point Notifications</h3><p>Badge số task active trên Activity Bar + tóm tắt 1 dòng trên Status Bar (<code>✨ Antigravity: 1 Running</code>).</p></div>
-      <div class="feature reveal"><div class="ico">➕</div><h3>Quick Actions</h3><p>Tạo conversation mới, refresh scan và mở Settings chỉ với 1 click từ action bar.</p></div>
-      <div class="feature reveal"><div class="ico">🔄</div><h3>Auto-Updater</h3><p>Tự thông báo và cập nhật khi có release mới trên GitHub Releases.</p></div>
-      <div class="feature reveal"><div class="ico">🗄️</div><h3>Blazing Fast</h3><p>Đọc SQLite trực tiếp với mtimeMs caching thông minh — nhẹ, nhanh, không cần daemon.</p></div>
+      <div class="feature reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
+        <h3 data-vi="Real-time Runtime Monitoring" data-en="Real-time Runtime Monitoring">Real-time Runtime Monitoring</h3>
+        <p data-vi="Phân biệt chính xác RUNNING / NEED ACCEPT / DONE / FAILED qua CASCADE_RUN_STATUS, presence lock và transcript logs."
+           data-en="Accurately distinguishes RUNNING / NEED ACCEPT / DONE / FAILED via CASCADE_RUN_STATUS, presence locks and transcript logs.">Phân biệt chính xác RUNNING / NEED ACCEPT / DONE / FAILED qua CASCADE_RUN_STATUS, presence lock và transcript logs.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></svg></div>
+        <h3 data-vi="Issue &amp; Ticket Tracking" data-en="Issue &amp; Ticket Tracking">Issue &amp; Ticket Tracking</h3>
+        <p data-vi="Tự động nhận diện <code>#100</code>, <code>#7152</code>... và gắn badge xanh ngay trên session card.<span class=&quot;badge-issue&quot;>#xxxx badge</span>"
+           data-en="Automatically detects <code>#100</code>, <code>#7152</code>... and attaches a badge on the session card.<span class=&quot;badge-issue&quot;>#xxxx badge</span>">Tự động nhận diện <code>#100</code>, <code>#7152</code>... và gắn badge xanh ngay trên session card.<span class="badge-issue">#xxxx badge</span></p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></div>
+        <h3 data-vi="Dual Workflow" data-en="Dual Workflow">Dual Workflow</h3>
+        <p data-vi="Free-form chat tự lấy câu hỏi đầu làm tiêu đề; issue workflow giữ nguyên context ticket. Không còn title rác."
+           data-en="Free-form chats use the first prompt as title; issue workflows keep ticket context. No more junk titles.">Free-form chat tự lấy câu hỏi đầu làm tiêu đề; issue workflow giữ nguyên context ticket. Không còn title rác.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div>
+        <h3 data-vi="Cost &amp; Token Statistics" data-en="Cost &amp; Token Statistics">Cost &amp; Token Statistics</h3>
+        <p data-vi="Tab Thống kê riêng: breakdown Daily / Weekly / Monthly, budget tracker, biểu đồ chi phí tương tác và bảng chi tiết token In/Out/Cache."
+           data-en="Dedicated Statistics tab: Daily / Weekly / Monthly breakdown, budget tracker, interactive cost chart and detailed In/Out/Cache token table.">Tab Thống kê riêng: breakdown Daily / Weekly / Monthly, budget tracker, biểu đồ chi phí tương tác và bảng chi tiết token In/Out/Cache.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></div>
+        <h3 data-vi="Git Worktrees &amp; Branch Filter" data-en="Git Worktrees &amp; Branch Filter">Git Worktrees &amp; Branch Filter</h3>
+        <p data-vi="Tự phát hiện worktrees trong workspace, lọc session theo branch chỉ với 1 click từ dropdown."
+           data-en="Auto-discovers workspace worktrees and filters sessions by branch with one click from the dropdown.">Tự phát hiện worktrees trong workspace, lọc session theo branch chỉ với 1 click từ dropdown.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></div>
+        <h3 data-vi="1-Click Session Jump" data-en="1-Click Session Jump">1-Click Session Jump</h3>
+        <p data-vi="Click card là nhảy thẳng tới đúng conversation trong Antigravity IDE / VS Code qua <code>antigravity.openConversation</code>."
+           data-en="Click a card to jump straight to that conversation in Antigravity IDE / VS Code via <code>antigravity.openConversation</code>.">Click card là nhảy thẳng tới đúng conversation trong Antigravity IDE / VS Code qua <code>antigravity.openConversation</code>.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <h3 data-vi="Rich Technical Metrics" data-en="Rich Technical Metrics">Rich Technical Metrics</h3>
+        <p data-vi="Relative timestamps, git branch &amp; repo detection, AI model tag (Gemini 3.8 Flash/Pro), token in/out, số lượt hội thoại, short session ID."
+           data-en="Relative timestamps, git branch &amp; repo detection, AI model tags (Gemini 3.8 Flash/Pro), in/out tokens, turn counts and short session IDs.">Relative timestamps, git branch &amp; repo detection, AI model tag (Gemini 3.8 Flash/Pro), token in/out, số lượt hội thoại, short session ID.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+        <h3 data-vi="Safe Session Deletion" data-en="Safe Session Deletion">Safe Session Deletion</h3>
+        <p data-vi="Xóa sạch record khỏi database, brain logs và lock files sau khi xác nhận — không để lại rác."
+           data-en="Cleanly purges records from the database, brain logs and lock files after confirmation — no leftovers.">Xóa sạch record khỏi database, brain logs và lock files sau khi xác nhận — không để lại rác.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+        <h3 data-vi="Dual-Point Notifications" data-en="Dual-Point Notifications">Dual-Point Notifications</h3>
+        <p data-vi="Badge số task active trên Activity Bar + tóm tắt 1 dòng trên Status Bar (<code>✨ Antigravity: 1 Running</code>)."
+           data-en="Active-task badge on the Activity Bar + a one-line summary on the Status Bar (<code>✨ Antigravity: 1 Running</code>).">Badge số task active trên Activity Bar + tóm tắt 1 dòng trên Status Bar (<code>✨ Antigravity: 1 Running</code>).</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg></div>
+        <h3 data-vi="Quick Actions" data-en="Quick Actions">Quick Actions</h3>
+        <p data-vi="Tạo conversation mới, refresh scan và mở Settings chỉ với 1 click từ action bar."
+           data-en="Start a new conversation, rescan sessions and open Settings in one click from the action bar.">Tạo conversation mới, refresh scan và mở Settings chỉ với 1 click từ action bar.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></div>
+        <h3 data-vi="Auto-Updater" data-en="Auto-Updater">Auto-Updater</h3>
+        <p data-vi="Tự thông báo và cập nhật khi có release mới trên GitHub Releases."
+           data-en="Automatically notifies and updates you when a new release lands on GitHub Releases.">Tự thông báo và cập nhật khi có release mới trên GitHub Releases.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></div>
+        <h3 data-vi="Blazing Fast" data-en="Blazing Fast">Blazing Fast</h3>
+        <p data-vi="Đọc SQLite trực tiếp với mtimeMs caching thông minh — nhẹ, nhanh, không cần daemon."
+           data-en="Reads SQLite directly with smart mtimeMs caching — light, fast, no daemon required.">Đọc SQLite trực tiếp với mtimeMs caching thông minh — nhẹ, nhanh, không cần daemon.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -236,17 +306,18 @@ tr:hover td{background:rgba(255,255,255,.02)}
 <!-- DASHBOARD -->
 <section class="section" id="dashboard">
   <div class="container">
-    <p class="section-label reveal">Dashboard</p>
-    <h2 class="section-title reveal">Nhìn là hiểu, click là nhảy</h2>
+    <p class="section-label reveal" data-vi="Dashboard" data-en="Dashboard">Dashboard</p>
+    <h2 class="section-title reveal" data-vi="Nhìn là hiểu, click là nhảy" data-en="See it, click it, jump to it">Nhìn là hiểu, click là nhảy</h2>
     <div class="split">
       <div class="reveal">
-        <h3>Session cards đầy đủ context</h3>
-        <p>Mỗi session hiển thị trạng thái màu sắc, badge issue, model AI đang dùng, token tiêu thụ và branch git — đủ để bạn quyết định session nào cần xử lý trước mà không cần mở từng cái.</p>
+        <h3 data-vi="Session cards đầy đủ context" data-en="Session cards with full context">Session cards đầy đủ context</h3>
+        <p data-vi="Mỗi session hiển thị trạng thái màu sắc, badge issue, model AI đang dùng, token tiêu thụ và branch git — đủ để bạn quyết định session nào cần xử lý trước mà không cần mở từng cái."
+           data-en="Each session shows color-coded status, issue badges, the AI model in use, token usage and git branch — enough to decide which session needs attention first without opening each one.">Mỗi session hiển thị trạng thái màu sắc, badge issue, model AI đang dùng, token tiêu thụ và branch git — đủ để bạn quyết định session nào cần xử lý trước mà không cần mở từng cái.</p>
         <ul class="check-list">
-          <li>Sắp xếp theo mức độ ưu tiên: NEED ACCEPT lên đầu</li>
-          <li>Lọc theo repo / worktree / branch</li>
-          <li>Tìm kiếm nhanh trong toàn bộ session</li>
-          <li>Tương thích Antigravity IDE, VS Code extension và <code>agy</code> CLI</li>
+          <li data-vi="Sắp xếp theo mức độ ưu tiên: NEED ACCEPT lên đầu" data-en="Sorted by priority: NEED ACCEPT floats to the top">Sắp xếp theo mức độ ưu tiên: NEED ACCEPT lên đầu</li>
+          <li data-vi="Lọc theo repo / worktree / branch" data-en="Filter by repo / worktree / branch">Lọc theo repo / worktree / branch</li>
+          <li data-vi="Tìm kiếm nhanh trong toàn bộ session" data-en="Instant search across all sessions">Tìm kiếm nhanh trong toàn bộ session</li>
+          <li data-vi="Tương thích Antigravity IDE, VS Code extension và <code>agy</code> CLI" data-en="Compatible with Antigravity IDE, the VS Code extension and <code>agy</code> CLI">Tương thích Antigravity IDE, VS Code extension và <code>agy</code> CLI</li>
         </ul>
       </div>
       <div class="mock-card reveal">
@@ -259,7 +330,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
     </div>
     <div class="shot-band reveal">
       <img src="resources/stats-preview.jpg" alt="Statistics Dashboard Preview" onerror="this.parentElement.style.display='none'">
-      <figcaption>Statistics Dashboard — Daily / Weekly / Monthly breakdown với budget tracker</figcaption>
+      <figcaption data-vi="Statistics Dashboard — Daily / Weekly / Monthly breakdown với budget tracker" data-en="Statistics Dashboard — Daily / Weekly / Monthly breakdown with budget tracker">Statistics Dashboard — Daily / Weekly / Monthly breakdown với budget tracker</figcaption>
     </div>
   </div>
 </section>
@@ -267,27 +338,27 @@ tr:hover td{background:rgba(255,255,255,.02)}
 <!-- INSTALL -->
 <section class="section alt" id="install">
   <div class="container">
-    <p class="section-label reveal">Cài đặt</p>
-    <h2 class="section-title reveal">2 phút là xong</h2>
+    <p class="section-label reveal" data-vi="Cài đặt" data-en="Install">Cài đặt</p>
+    <h2 class="section-title reveal" data-vi="2 phút là xong" data-en="Done in 2 minutes">2 phút là xong</h2>
     <div class="install-steps">
       <div class="step reveal">
-        <h3>Tải VSIX từ Releases</h3>
-        <p>Tải file <code>.vsix</code> mới nhất từ GitHub Releases của repository.</p>
-        <a class="btn btn-ghost btn-sm" style="margin-top:14px" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/releases/latest">Mở Releases →</a>
+        <h3 data-vi="Tải VSIX từ Releases" data-en="Download VSIX from Releases">Tải VSIX từ Releases</h3>
+        <p data-vi="Tải file <code>.vsix</code> mới nhất từ GitHub Releases của repository." data-en="Grab the latest <code>.vsix</code> file from the repository's GitHub Releases.">Tải file <code>.vsix</code> mới nhất từ GitHub Releases của repository.</p>
+        <a class="btn btn-ghost btn-sm" style="margin-top:14px" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/releases/latest" data-vi="Mở Releases →" data-en="Open Releases →">Mở Releases →</a>
       </div>
       <div class="step reveal">
-        <h3>Install from VSIX</h3>
-        <p>Trong VS Code / Antigravity IDE, mở Command Palette và chọn install from VSIX.</p>
-        <div class="code-block">Cmd+Shift+P →<br>Extensions: Install from VSIX...</div>
+        <h3 data-vi="Install from VSIX" data-en="Install from VSIX">Install from VSIX</h3>
+        <p data-vi="Trong VS Code / Antigravity IDE, mở Command Palette và chọn install from VSIX." data-en="In VS Code / Antigravity IDE, open the Command Palette and choose install from VSIX.">Trong VS Code / Antigravity IDE, mở Command Palette và chọn install from VSIX.</p>
+        <div class="code-block" data-vi="Cmd+Shift+P →<br>Extensions: Install from VSIX..." data-en="Cmd+Shift+P →<br>Extensions: Install from VSIX...">Cmd+Shift+P →<br>Extensions: Install from VSIX...</div>
       </div>
       <div class="step reveal">
-        <h3>Reload &amp; dùng ngay</h3>
-        <p>Reload window. Icon Antigravity xuất hiện trên Activity Bar và Status Bar.</p>
+        <h3 data-vi="Reload &amp; dùng ngay" data-en="Reload &amp; go">Reload &amp; dùng ngay</h3>
+        <p data-vi="Reload window. Icon Antigravity xuất hiện trên Activity Bar và Status Bar." data-en="Reload the window. The Antigravity icon shows up on the Activity Bar and Status Bar.">Reload window. Icon Antigravity xuất hiện trên Activity Bar và Status Bar.</p>
         <div class="code-block">Developer: Reload Window</div>
       </div>
     </div>
     <div class="reveal" style="margin-top:36px">
-      <p style="color:var(--dim);font-size:14px;margin-bottom:10px">Hoặc cài qua CLI:</p>
+      <p style="color:var(--dim);font-size:14px;margin-bottom:10px" data-vi="Hoặc cài qua CLI:" data-en="Or install via CLI:">Hoặc cài qua CLI:</p>
       <div class="code-block" style="max-width:520px">code --install-extension antigravity-session-deck-0.3.0.vsix<button class="copy" onclick="copyCmd(this)">Copy</button></div>
     </div>
   </div>
@@ -296,34 +367,38 @@ tr:hover td{background:rgba(255,255,255,.02)}
 <!-- SETTINGS -->
 <section class="section" id="settings">
   <div class="container">
-    <p class="section-label reveal">Cấu hình</p>
-    <h2 class="section-title reveal">Tùy chỉnh theo workflow</h2>
+    <p class="section-label reveal" data-vi="Cấu hình" data-en="Configuration">Cấu hình</p>
+    <h2 class="section-title reveal" data-vi="Tùy chỉnh theo workflow" data-en="Tune it to your workflow">Tùy chỉnh theo workflow</h2>
     <div class="table-wrap reveal">
       <table>
-        <thead><tr><th>Setting</th><th>Mặc định</th><th>Mô tả</th></tr></thead>
+        <thead><tr>
+          <th>Setting</th>
+          <th data-vi="Mặc định" data-en="Default">Mặc định</th>
+          <th data-vi="Mô tả" data-en="Description">Mô tả</th>
+        </tr></thead>
         <tbody>
-          <tr><td>storagePath</td><td>~/.gemini/antigravity</td><td>Đường dẫn thư mục sessions của Antigravity</td></tr>
-          <tr><td>autoRefreshInterval</td><td>10</td><td>Chu kỳ tự động quét lại (giây)</td></tr>
-          <tr><td>language</td><td>auto</td><td>Ngôn ngữ giao diện: auto / vi / en</td></tr>
-          <tr><td>showInExplorer</td><td>true</td><td>Hiển thị sessions trong Explorer (file tree)</td></tr>
-          <tr><td>showInSourceControl</td><td>true</td><td>Hiển thị sessions trong Source Control (git)</td></tr>
-          <tr><td>workspaceRoot</td><td>""</td><td>Thư mục gốc chứa các project repositories</td></tr>
-          <tr><td>defaultRepo</td><td>""</td><td>Tên repo fallback khi không detect được project</td></tr>
+          <tr><td>storagePath</td><td>~/.gemini/antigravity</td><td data-vi="Đường dẫn thư mục sessions của Antigravity" data-en="Path to the Antigravity sessions directory">Đường dẫn thư mục sessions của Antigravity</td></tr>
+          <tr><td>autoRefreshInterval</td><td>10</td><td data-vi="Chu kỳ tự động quét lại (giây)" data-en="Auto-rescan interval (seconds)">Chu kỳ tự động quét lại (giây)</td></tr>
+          <tr><td>language</td><td>auto</td><td data-vi="Ngôn ngữ giao diện: auto / vi / en" data-en="UI language: auto / vi / en">Ngôn ngữ giao diện: auto / vi / en</td></tr>
+          <tr><td>showInExplorer</td><td>true</td><td data-vi="Hiển thị sessions trong Explorer (file tree)" data-en="Show sessions in the Explorer view (file tree)">Hiển thị sessions trong Explorer (file tree)</td></tr>
+          <tr><td>showInSourceControl</td><td>true</td><td data-vi="Hiển thị sessions trong Source Control (git)" data-en="Show sessions in the Source Control view (git)">Hiển thị sessions trong Source Control (git)</td></tr>
+          <tr><td>workspaceRoot</td><td>""</td><td data-vi="Thư mục gốc chứa các project repositories" data-en="Root folder containing your project repositories">Thư mục gốc chứa các project repositories</td></tr>
+          <tr><td>defaultRepo</td><td>""</td><td data-vi="Tên repo fallback khi không detect được project" data-en="Fallback repository name when the project can't be detected">Tên repo fallback khi không detect được project</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="reveal" style="color:var(--dim);font-size:13.5px;margin-top:16px">Tất cả settings đều prefix <code>antigravitySessionManager.*</code> — mở <code>Cmd+,</code> và tìm “Antigravity Session Manager”.</p>
+    <p class="reveal" style="color:var(--dim);font-size:13.5px;margin-top:16px" data-vi="Tất cả settings đều prefix <code>antigravitySessionManager.*</code> — mở <code>Cmd+,</code> và tìm “Antigravity Session Manager”." data-en="All settings are prefixed <code>antigravitySessionManager.*</code> — open <code>Cmd+,</code> and search “Antigravity Session Manager”.">Tất cả settings đều prefix <code>antigravitySessionManager.*</code> — mở <code>Cmd+,</code> và tìm “Antigravity Session Manager”.</p>
   </div>
 </section>
 
 <!-- CTA -->
 <section class="section cta">
   <div class="container">
-    <h2 class="reveal">Sẵn sàng kiểm soát mọi Antigravity session?</h2>
-    <p class="reveal">Miễn phí, mã nguồn mở, cài trong 2 phút.</p>
+    <h2 class="reveal" data-vi="Sẵn sàng kiểm soát mọi Antigravity session?" data-en="Ready to command every Antigravity session?">Sẵn sàng kiểm soát mọi Antigravity session?</h2>
+    <p class="reveal" data-vi="Miễn phí, mã nguồn mở, cài trong 2 phút." data-en="Free, open source, installed in 2 minutes.">Miễn phí, mã nguồn mở, cài trong 2 phút.</p>
     <div class="hero-actions reveal">
-      <a class="btn btn-primary" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/releases/latest">Tải VSIX ngay</a>
-      <a class="btn btn-ghost" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker">Star trên GitHub</a>
+      <a class="btn btn-primary" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/releases/latest" data-vi="Tải VSIX ngay" data-en="Download VSIX now">Tải VSIX ngay</a>
+      <a class="btn btn-ghost" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker" data-vi="Star trên GitHub" data-en="Star on GitHub">Star trên GitHub</a>
     </div>
   </div>
 </section>
@@ -335,7 +410,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
       <a href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/releases">Releases</a>
       <a href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/blob/main/LICENSE">MIT License</a>
     </div>
-    <p>Antigravity Session &amp; Issue Tracker — built with TypeScript cho VS Code.</p>
+    <p data-vi="Antigravity Session &amp; Issue Tracker — built with TypeScript cho VS Code." data-en="Antigravity Session &amp; Issue Tracker — built with TypeScript for VS Code.">Antigravity Session &amp; Issue Tracker — built with TypeScript cho VS Code.</p>
   </div>
 </footer>
 
@@ -348,6 +423,20 @@ function copyCmd(btn){
   const code=btn.closest('.code-block').childNodes[0].textContent.trim();
   navigator.clipboard.writeText(code).then(()=>{btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1500)});
 }
+
+// ===== Language toggle =====
+const LANG_KEY='asit-lang';
+let lang=localStorage.getItem(LANG_KEY)||'vi';
+const translatable=document.querySelectorAll('[data-vi][data-en]');
+function applyLang(l){
+  lang=l;
+  document.documentElement.lang=l;
+  translatable.forEach(el=>{el.innerHTML=el.dataset[l]});
+  document.querySelectorAll('.lang-toggle button').forEach(b=>b.classList.toggle('active',b.dataset.lang===l));
+  localStorage.setItem(LANG_KEY,l);
+}
+document.querySelectorAll('.lang-toggle button').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.lang)));
+applyLang(lang);
 </script>
 </body>
 </html>
