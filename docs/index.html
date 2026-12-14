@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antigravity Session & Issue Tracker — VS Code Extension</title>
+<meta name="description" content="Theo dõi, quản lý và chuyển đổi session Google Antigravity ngay trong VS Code. Hỗ trợ Issue #xxxx và Daily Chat, real-time status, thống kê token & chi phí.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e14; --bg-alt:#0d1219; --surface:#131a24; --surface-2:#1a2330;
+  --border:rgba(255,255,255,.07); --text:#e6edf3; --dim:#8b98a5;
+  --accent:#6ee7b7; --accent-2:#60a5fa; --accent-3:#f472b6; --warn:#fbbf24;
+  --radius:14px; --font:'Inter',-apple-system,sans-serif; --mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+.container{max-width:1080px;margin:0 auto;padding:0 24px}
+::selection{background:rgba(110,231,183,.3)}
+a{color:var(--accent-2);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* Nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;border-bottom:1px solid transparent;transition:.3s}
+.nav.scrolled{background:rgba(10,14,20,.8);backdrop-filter:blur(14px);border-bottom-color:var(--border)}
+.nav-inner{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--mono);font-weight:700;font-size:15px;color:var(--accent);display:flex;align-items:center;gap:8px}
+.logo svg{flex:none}
+.nav-links{display:flex;gap:26px;align-items:center}
+.nav-links a{color:var(--dim);font-size:14px;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--accent);text-decoration:none}
+.btn{display:inline-block;padding:11px 26px;border-radius:10px;font-weight:600;font-size:14.5px;text-decoration:none;transition:.2s;border:none;cursor:pointer;font-family:inherit}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#34d399);color:#052e1f}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(110,231,183,.3);text-decoration:none}
+.btn-ghost{border:1px solid var(--border);color:var(--text);background:rgba(255,255,255,.03)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+.btn-sm{padding:8px 18px;font-size:13.5px}
+
+/* Hero */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding:120px 0 80px}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.32;animation:float 14s ease-in-out infinite}
+.blob-1{width:480px;height:480px;background:#0f766e;top:-120px;right:-80px}
+.blob-2{width:420px;height:420px;background:#1e40af;bottom:-160px;left:-100px;animation-delay:-6s}
+.blob-3{width:300px;height:300px;background:#831843;top:40%;left:55%;opacity:.2;animation-delay:-3s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.1)}}
+.grid-overlay{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,black,transparent);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,black,transparent)}
+.hero-inner{position:relative;z-index:1;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;color:var(--accent);border:1px solid rgba(110,231,183,.25);background:rgba(110,231,183,.08);padding:6px 14px;border-radius:20px;margin-bottom:26px}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.hero h1{font-size:clamp(34px,6vw,60px);font-weight:800;letter-spacing:-.03em;line-height:1.1;max-width:820px;margin:0 auto}
+.hero h1 .grad{background:linear-gradient(120deg,var(--accent),var(--accent-2),var(--accent-3));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p.sub{max-width:640px;margin:22px auto 36px;color:var(--dim);font-size:17px}
+.hero-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.hero-meta{margin-top:26px;font-family:var(--mono);font-size:12.5px;color:var(--dim)}
+.hero-meta span{margin:0 6px;color:var(--border)}
+.hero-shot{margin:64px auto 0;max-width:860px}
+.hero-shot img{width:100%;border-radius:16px;border:1px solid var(--border);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+
+/* Sections */
+.section{padding:100px 0}
+.section.alt{background:var(--bg-alt)}
+.section-label{font-family:var(--mono);color:var(--accent);font-size:14px;letter-spacing:.08em;margin-bottom:10px}
+.section-title{font-size:clamp(28px,4.6vw,40px);font-weight:800;letter-spacing:-.02em;margin-bottom:18px}
+.section-desc{color:var(--dim);max-width:640px;margin-bottom:52px}
+
+/* Status legend */
+.status-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:56px}
+.status-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;display:flex;align-items:center;gap:14px}
+.status-dot{width:12px;height:12px;border-radius:50%;flex:none}
+.dot-running{background:#60a5fa;box-shadow:0 0 12px #60a5fa;animation:pulse 2s infinite}
+.dot-need{background:var(--warn);box-shadow:0 0 12px var(--warn)}
+.dot-done{background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.dot-failed{background:#f87171;box-shadow:0 0 12px #f87171}
+.status-card b{font-size:14.5px;display:block}
+.status-card small{color:var(--dim);font-size:12.5px}
+
+/* Features */
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feature{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;transition:.25s}
+.feature:hover{transform:translateY(-4px);border-color:rgba(110,231,183,.3);box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.feature .ico{font-size:26px;margin-bottom:14px}
+.feature h3{font-size:16.5px;margin-bottom:8px}
+.feature p{color:var(--dim);font-size:14px}
+.feature .badge-issue{display:inline-block;margin-top:12px;font-family:var(--mono);font-size:11px;font-weight:600;color:#93c5fd;background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.3);padding:3px 9px;border-radius:6px}
+
+/* Dashboard image band */
+.shot-band{margin-top:64px;text-align:center}
+.shot-band img{max-width:720px;width:100%;border-radius:16px;border:1px solid var(--border);box-shadow:0 24px 64px rgba(0,0,0,.45)}
+.shot-band figcaption{color:var(--dim);font-size:13px;margin-top:12px}
+
+/* Two-col split */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.split h3{font-size:22px;margin-bottom:14px}
+.split p{color:var(--dim);margin-bottom:14px}
+.check-list{list-style:none;margin-top:18px}
+.check-list li{padding:8px 0;color:var(--dim);font-size:15px;display:flex;gap:10px}
+.check-list li::before{content:'✓';color:var(--accent);font-weight:700;flex:none}
+.mock-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;font-family:var(--mono);font-size:13px}
+.mock-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.mock-row:last-child{border:none}
+.mock-id{color:var(--accent-2)}
+.mock-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mock-tag{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--surface-2);color:var(--dim)}
+.mock-tag.run{color:#93c5fd;background:rgba(96,165,250,.12)}
+.mock-tag.need{color:#fcd34d;background:rgba(251,191,36,.12)}
+.mock-tag.done{color:#6ee7b7;background:rgba(110,231,183,.12)}
+
+/* Settings table */
+.table-wrap{overflow-x:auto;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+th{text-align:left;font-family:var(--mono);font-size:12px;color:var(--dim);padding:12px 14px;border-bottom:1px solid var(--border)}
+td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--dim);vertical-align:top}
+td:first-child{font-family:var(--mono);font-size:12.5px;color:var(--accent-2);white-space:nowrap}
+td:nth-child(2){color:var(--text);white-space:nowrap}
+tr:hover td{background:rgba(255,255,255,.02)}
+
+/* Install */
+.install-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:step}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px 24px;position:relative}
+.step::before{counter-increment:step;content:counter(step,decimal-leading-zero);font-family:var(--mono);font-size:13px;color:var(--accent);display:block;margin-bottom:12px}
+.step h3{font-size:16px;margin-bottom:8px}
+.step p{color:var(--dim);font-size:14px}
+.code-block{background:#0d1117;border:1px solid var(--border);border-radius:10px;padding:16px 18px;font-family:var(--mono);font-size:13px;color:#c9d1d9;overflow-x:auto;margin-top:14px;position:relative}
+.code-block .copy{position:absolute;top:10px;right:10px;background:var(--surface-2);border:1px solid var(--border);color:var(--dim);font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;font-family:var(--font)}
+.code-block .copy:hover{color:var(--accent);border-color:var(--accent)}
+
+/* CTA */
+.cta{background:linear-gradient(135deg,rgba(15,118,110,.15),rgba(30,64,175,.15));border-top:1px solid var(--border);border-bottom:1px solid var(--border);text-align:center}
+.cta h2{font-size:clamp(26px,4vw,36px);font-weight:800;margin-bottom:14px}
+.cta p{color:var(--dim);margin-bottom:32px}
+
+/* Footer */
+.footer{padding:44px 0;text-align:center;color:var(--dim);font-size:14px}
+.footer .links{display:flex;gap:22px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+.footer .links a{color:var(--dim);font-size:14px}
+.footer .links a:hover{color:var(--accent);text-decoration:none}
+
+/* Reveal */
+.reveal{opacity:0;transform:translateY(26px);transition:.7s ease}
+.reveal.visible{opacity:1;transform:none}
+
+@media(max-width:900px){
+  .features-grid,.install-steps{grid-template-columns:repeat(2,1fr)}
+  .status-row{grid-template-columns:repeat(2,1fr)}
+  .split{grid-template-columns:1fr;gap:36px}
+}
+@media(max-width:600px){
+  .features-grid,.install-steps,.status-row{grid-template-columns:1fr}
+  .nav-links .btn{display:none}
+  .hero{padding-top:100px}
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="logo" href="#top">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+      Antigravity Session Tracker
+    </a>
+    <nav class="nav-links">
+      <a href="#features">Tính năng</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#install">Cài đặt</a>
+      <a href="#settings">Cấu hình</a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/releases">Tải VSIX</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div>
+  <div class="grid-overlay"></div>
+  <div class="container hero-inner">
+    <div class="hero-badge reveal"><span class="dot"></span>VS Code Extension · v0.3.0 · MIT License</div>
+    <h1 class="reveal">Quản lý <span class="grad">Antigravity Sessions</span><br>ngay trong VS Code</h1>
+    <p class="sub reveal">
+      Theo dõi, phân loại và chuyển đổi giữa các session Google Antigravity theo thời gian thực —
+      hỗ trợ cả quy trình <strong>Issue/Ticket (#xxxx)</strong> lẫn <strong>Daily Free-form Chat</strong>,
+      với dashboard thống kê token &amp; chi phí tích hợp sẵn.
+    </p>
+    <div class="hero-actions reveal">
+      <a class="btn btn-primary" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/releases/latest">⬇ Tải bản mới nhất</a>
+      <a class="btn btn-ghost" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker">Xem trên GitHub</a>
+    </div>
+    <p class="hero-meta reveal">macOS · Linux · Windows <span>•</span> VS Code &amp; Antigravity IDE <span>•</span> VSIX</p>
+    <div class="hero-shot reveal">
+      <img src="resources/preview.png" alt="Antigravity Session Deck Preview" onerror="this.parentElement.style.display='none'">
+    </div>
+  </div>
+</section>
+
+<!-- STATUS LEGEND -->
+<section class="section">
+  <div class="container">
+    <p class="section-label reveal">Real-time Monitoring</p>
+    <h2 class="section-title reveal">Biết ngay session nào cần bạn</h2>
+    <p class="section-desc reveal">Extension đọc trực tiếp runtime database của Antigravity (<code>conversation_summaries.db</code>) và transcript logs trong <code>~/.gemini/antigravity/</code> để hiển thị trạng thái chính xác.</p>
+    <div class="status-row">
+      <div class="status-card reveal"><span class="status-dot dot-running"></span><div><b>RUNNING</b><small>Đang chạy — thinking, gen code, gọi tool</small></div></div>
+      <div class="status-card reveal"><span class="status-dot dot-need"></span><div><b>NEED ACCEPT</b><small>Chờ duyệt edit / trả lời câu hỏi</small></div></div>
+      <div class="status-card reveal"><span class="status-dot dot-done"></span><div><b>DONE</b><small>Hoàn thành — kèm thời gian tương đối</small></div></div>
+      <div class="status-card reveal"><span class="status-dot dot-failed"></span><div><b>FAILED</b><small>Session bị abort hoặc lỗi</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section alt" id="features">
+  <div class="container">
+    <p class="section-label reveal">Tính năng</p>
+    <h2 class="section-title reveal">Mọi thứ bạn cần để điều khiển Antigravity</h2>
+    <div class="features-grid">
+      <div class="feature reveal"><div class="ico">⚡</div><h3>Real-time Runtime Monitoring</h3><p>Phân biệt chính xác RUNNING / NEED ACCEPT / DONE / FAILED qua CASCADE_RUN_STATUS, presence lock và transcript logs.</p></div>
+      <div class="feature reveal"><div class="ico">🎫</div><h3>Issue &amp; Ticket Tracking</h3><p>Tự động nhận diện <code>#100</code>, <code>#7152</code>... và gắn badge xanh ngay trên session card.<span class="badge-issue">#xxxx badge</span></p></div>
+      <div class="feature reveal"><div class="ico">💬</div><h3>Dual Workflow</h3><p>Free-form chat tự lấy câu hỏi đầu làm tiêu đề; issue workflow giữ nguyên context ticket. Không còn title rác.</p></div>
+      <div class="feature reveal"><div class="ico">📊</div><h3>Cost &amp; Token Statistics</h3><p>Tab Thống kê riêng: breakdown Daily / Weekly / Monthly, budget tracker, biểu đồ chi phí tương tác và bảng chi tiết token In/Out/Cache.</p></div>
+      <div class="feature reveal"><div class="ico">🌿</div><h3>Git Worktrees &amp; Branch Filter</h3><p>Tự phát hiện worktrees trong workspace, lọc session theo branch chỉ với 1 click từ dropdown.</p></div>
+      <div class="feature reveal"><div class="ico">🧭</div><h3>1-Click Session Jump</h3><p>Click card là nhảy thẳng tới đúng conversation trong Antigravity IDE / VS Code qua <code>antigravity.openConversation</code>.</p></div>
+      <div class="feature reveal"><div class="ico">🔍</div><h3>Rich Technical Metrics</h3><p>Relative timestamps, git branch &amp; repo detection, AI model tag (Gemini 3.8 Flash/Pro), token in/out, số lượt hội thoại, short session ID.</p></div>
+      <div class="feature reveal"><div class="ico">🗑️</div><h3>Safe Session Deletion</h3><p>Xóa sạch record khỏi database, brain logs và lock files sau khi xác nhận — không để lại rác.</p></div>
+      <div class="feature reveal"><div class="ico">🔔</div><h3>Dual-Point Notifications</h3><p>Badge số task active trên Activity Bar + tóm tắt 1 dòng trên Status Bar (<code>✨ Antigravity: 1 Running</code>).</p></div>
+      <div class="feature reveal"><div class="ico">➕</div><h3>Quick Actions</h3><p>Tạo conversation mới, refresh scan và mở Settings chỉ với 1 click từ action bar.</p></div>
+      <div class="feature reveal"><div class="ico">🔄</div><h3>Auto-Updater</h3><p>Tự thông báo và cập nhật khi có release mới trên GitHub Releases.</p></div>
+      <div class="feature reveal"><div class="ico">🗄️</div><h3>Blazing Fast</h3><p>Đọc SQLite trực tiếp với mtimeMs caching thông minh — nhẹ, nhanh, không cần daemon.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="section" id="dashboard">
+  <div class="container">
+    <p class="section-label reveal">Dashboard</p>
+    <h2 class="section-title reveal">Nhìn là hiểu, click là nhảy</h2>
+    <div class="split">
+      <div class="reveal">
+        <h3>Session cards đầy đủ context</h3>
+        <p>Mỗi session hiển thị trạng thái màu sắc, badge issue, model AI đang dùng, token tiêu thụ và branch git — đủ để bạn quyết định session nào cần xử lý trước mà không cần mở từng cái.</p>
+        <ul class="check-list">
+          <li>Sắp xếp theo mức độ ưu tiên: NEED ACCEPT lên đầu</li>
+          <li>Lọc theo repo / worktree / branch</li>
+          <li>Tìm kiếm nhanh trong toàn bộ session</li>
+          <li>Tương thích Antigravity IDE, VS Code extension và <code>agy</code> CLI</li>
+        </ul>
+      </div>
+      <div class="mock-card reveal">
+        <div class="mock-row"><span class="status-dot dot-need"></span><span class="mock-id">#7152</span><span class="mock-title">Fix login redirect loop on Safari</span><span class="mock-tag need">NEED ACCEPT</span></div>
+        <div class="mock-row"><span class="status-dot dot-running"></span><span class="mock-id">#7001</span><span class="mock-title">Refactor payment webhook handler</span><span class="mock-tag run">RUNNING</span></div>
+        <div class="mock-row"><span class="status-dot dot-done"></span><span class="mock-id">a3f9c21d</span><span class="mock-title">Add dark mode toggle to settings</span><span class="mock-tag done">DONE · 5m</span></div>
+        <div class="mock-row"><span class="status-dot dot-done"></span><span class="mock-id">b71e04aa</span><span class="mock-title">Update README with install steps</span><span class="mock-tag done">DONE · 1h</span></div>
+        <div class="mock-row"><span class="status-dot dot-failed"></span><span class="mock-id">c2d8f15e</span><span class="mock-title">Migrate DB schema v2 → v3</span><span class="mock-tag">FAILED</span></div>
+      </div>
+    </div>
+    <div class="shot-band reveal">
+      <img src="resources/stats-preview.jpg" alt="Statistics Dashboard Preview" onerror="this.parentElement.style.display='none'">
+      <figcaption>Statistics Dashboard — Daily / Weekly / Monthly breakdown với budget tracker</figcaption>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALL -->
+<section class="section alt" id="install">
+  <div class="container">
+    <p class="section-label reveal">Cài đặt</p>
+    <h2 class="section-title reveal">2 phút là xong</h2>
+    <div class="install-steps">
+      <div class="step reveal">
+        <h3>Tải VSIX từ Releases</h3>
+        <p>Tải file <code>.vsix</code> mới nhất từ GitHub Releases của repository.</p>
+        <a class="btn btn-ghost btn-sm" style="margin-top:14px" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/releases/latest">Mở Releases →</a>
+      </div>
+      <div class="step reveal">
+        <h3>Install from VSIX</h3>
+        <p>Trong VS Code / Antigravity IDE, mở Command Palette và chọn install from VSIX.</p>
+        <div class="code-block">Cmd+Shift+P →<br>Extensions: Install from VSIX...</div>
+      </div>
+      <div class="step reveal">
+        <h3>Reload &amp; dùng ngay</h3>
+        <p>Reload window. Icon Antigravity xuất hiện trên Activity Bar và Status Bar.</p>
+        <div class="code-block">Developer: Reload Window</div>
+      </div>
+    </div>
+    <div class="reveal" style="margin-top:36px">
+      <p style="color:var(--dim);font-size:14px;margin-bottom:10px">Hoặc cài qua CLI:</p>
+      <div class="code-block" style="max-width:520px">code --install-extension antigravity-session-deck-0.3.0.vsix<button class="copy" onclick="copyCmd(this)">Copy</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="section" id="settings">
+  <div class="container">
+    <p class="section-label reveal">Cấu hình</p>
+    <h2 class="section-title reveal">Tùy chỉnh theo workflow</h2>
+    <div class="table-wrap reveal">
+      <table>
+        <thead><tr><th>Setting</th><th>Mặc định</th><th>Mô tả</th></tr></thead>
+        <tbody>
+          <tr><td>storagePath</td><td>~/.gemini/antigravity</td><td>Đường dẫn thư mục sessions của Antigravity</td></tr>
+          <tr><td>autoRefreshInterval</td><td>10</td><td>Chu kỳ tự động quét lại (giây)</td></tr>
+          <tr><td>language</td><td>auto</td><td>Ngôn ngữ giao diện: auto / vi / en</td></tr>
+          <tr><td>showInExplorer</td><td>true</td><td>Hiển thị sessions trong Explorer (file tree)</td></tr>
+          <tr><td>showInSourceControl</td><td>true</td><td>Hiển thị sessions trong Source Control (git)</td></tr>
+          <tr><td>workspaceRoot</td><td>""</td><td>Thư mục gốc chứa các project repositories</td></tr>
+          <tr><td>defaultRepo</td><td>""</td><td>Tên repo fallback khi không detect được project</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="reveal" style="color:var(--dim);font-size:13.5px;margin-top:16px">Tất cả settings đều prefix <code>antigravitySessionManager.*</code> — mở <code>Cmd+,</code> và tìm “Antigravity Session Manager”.</p>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section cta">
+  <div class="container">
+    <h2 class="reveal">Sẵn sàng kiểm soát mọi Antigravity session?</h2>
+    <p class="reveal">Miễn phí, mã nguồn mở, cài trong 2 phút.</p>
+    <div class="hero-actions reveal">
+      <a class="btn btn-primary" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/releases/latest">Tải VSIX ngay</a>
+      <a class="btn btn-ghost" href="https://github.com/mquand/Antigravity-Session-Issue-Tracker">Star trên GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="links">
+      <a href="https://github.com/mquand/Antigravity-Session-Issue-Tracker">GitHub</a>
+      <a href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/releases">Releases</a>
+      <a href="https://github.com/mquand/Antigravity-Session-Issue-Tracker/blob/main/LICENSE">MIT License</a>
+    </div>
+    <p>Antigravity Session &amp; Issue Tracker — built with TypeScript cho VS Code.</p>
+  </div>
+</footer>
+
+<script>
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>40),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+function copyCmd(btn){
+  const code=btn.closest('.code-block').childNodes[0].textContent.trim();
+  navigator.clipboard.writeText(code).then(()=>{btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1500)});
+}
+</script>
+</body>
+</html>
